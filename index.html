@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LabDesk - Pathology Lab Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a75bc 0%, #0c4292 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .nav-tab.active {
+            background-color: #1a75bc;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .nav-tab:hover:not(.active) {
+            background-color: #e9ecef;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .search-box {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .search-box button {
+            padding: 10px 20px;
+            background-color: #1a75bc;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .search-box button:hover {
+            background-color: #0c4292;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .booking-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            background-color: #1a75bc;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #0c4292;
+        }
+        
+        .btn-danger {
+            background-color: #dc3545;
+        }
+        
+        .btn-danger:hover {
+            background-color: #bd2130;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .card h3 {
+            margin-bottom: 15px;
+            color: #1a75bc;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        
+        .test-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .test-item:last-child {
+            border-bottom: none;
+        }
+        
+        .total-amount {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 2px solid #ddd;
+        }
+        
+        .booking-summary {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .admin-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .login-form {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .booking-form, .admin-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>LabDesk - Pathology Lab Management System</h1>
+        </header>
+        
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-tab="search">Search Tests</div>
+            <div class="nav-tab" data-tab="booking">Booking</div>
+            <div class="nav-tab" data-tab="admin">Admin Panel</div>
+        </div>
+        
+        <div id="notification" class="notification"></div>
+        
+        <!-- Search Tests Tab -->
+        <div id="search" class="tab-content active">
+            <h2>Search Test Name</h2>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Fbs, ppbs">
+                <button id="searchBtn">Search</button>
+            </div>
+            <p>Tip: leave blank and press Search to show all tests.</p>
+            
+            <table id="testsTable">
+                <thead>
+                    <tr>
+                        <th>Test Name</th>
+                        <th>MRP</th>
+                        <th>Discount Price</th>
+                        <th>You Save</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Tests will be populated here -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Booking Tab -->
+        <div id="booking" class="tab-content">
+            <h2>Book Tests</h2>
+            
+            <div class="card">
+                <h3>Selected Tests</h3>
+                <div id="selectedTests">
+                    <p>Selected tests will appear here</p>
+                </div>
+                <div class="total-amount">Total Amount: ₹<span id="totalAmount">0</span></div>
+            </div>
+            
+            <div class="booking-form">
+                <div>
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="text" id="phone" placeholder="Enter phone number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" placeholder="Enter age">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender">
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="form-group">
+                        <label for="bookingDate">Booking Date</label>
+                        <input type="date" id="bookingDate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bookingTime">Booking Time</label>
+                        <input type="time" id="bookingTime">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <input type="text" id="address" placeholder="Enter your address">
+                    </div>
+                </div>
+            </div>
+            
+            <button id="confirmBooking" class="btn">Confirm Booking</button>
+            
+            <div class="booking-summary">
+                <h3>Recent Bookings</h3>
+                <div id="bookingsList">
+                    <!-- Bookings will be listed here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Admin Panel Tab -->
+        <div id="admin" class="tab-content">
+            <h2>Admin Panel</h2>
+            
+            <div class="admin-panel">
+                <div class="card">
+                    <h3>Add New Test</h3>
+                    <div class="form-group">
+                        <label for="testName">Test Name</label>
+                        <input type="text" id="testName" placeholder="Enter test name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="testMRP">MRP (₹)</label>
+                        <input type="number" id="testMRP" placeholder="Enter MRP">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="testDiscount">Discount Price (₹)</label>
+                        <input type="number" id="testDiscount" placeholder="Enter discount price">
+                    </div>
+                    
+                    <button id="addTest" class="btn">Add Test</button>
+                </div>
+                
+                <div class="card">
+                    <h3>Manage Tests</h3>
+                    <div id="adminTestsList">
+                        <!-- Tests for admin will be listed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage using localStorage
+        const initializeData = () => {
+            if (!localStorage.getItem('tests')) {
+                const defaultTests = [
+                    { id: 1, name: 'FBS', mrp: 50, discountPrice: 40, youSave: 10 },
+                    { id: 2, name: 'PPBS', mrp: 50, discountPrice: 40, youSave: 10 },
+                    { id: 3, name: 'CBC', mrp: 300, discountPrice: 250, youSave: 50 },
+                    { id: 4, name: 'Lipid Profile', mrp: 600, discountPrice: 500, youSave: 100 },
+                    { id: 5, name: 'Thyroid Profile', mrp: 700, discountPrice: 600, youSave: 100 }
+                ];
+                localStorage.setItem('tests', JSON.stringify(defaultTests));
+            }
+            
+            if (!localStorage.getItem('bookings')) {
+                localStorage.setItem('bookings', JSON.stringify([]));
+            }
+            
+            if (!localStorage.getItem('nextTestId')) {
+                localStorage.setItem('nextTestId', '6');
+            }
+        };
+        
+        // Show notification
+        const showNotification = (message, isSuccess = true) => {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.backgroundColor = isSuccess ? '#4CAF50' : '#dc3545';
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        };
+        
+        // Tab navigation
+        const setupTabs = () => {
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remove active class from all tabs and contents
+                    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab and corresponding content
+                    tab.classList.add('active');
+                    document.getElementById(tab.dataset.tab).classList.add('active');
+                });
+            });
+        };
+        
+        // Load tests into the table
+        const loadTests = (searchTerm = '') => {
+            const tests = JSON.parse(localStorage.getItem('tests'));
+            const tbody = document.querySelector('#testsTable tbody');
+            tbody.innerHTML = '';
+            
+            const filteredTests = searchTerm 
+                ? tests.filter(test => test.name.toLowerCase().includes(searchTerm.toLowerCase()))
+                : tests;
+            
+            if (filteredTests.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No tests found</td></tr>';
+                return;
+            }
+            
+            filteredTests.forEach(test => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${test.name}</td>
+                    <td>₹${test.mrp}</td>
+                    <td>₹${test.discountPrice}</td>
+                    <td>₹${test.youSave}</td>
+                    <td><button class="btn" data-test-id="${test.id}">Add to Booking</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            // Add event listeners to the Add buttons
+            document.querySelectorAll('[data-test-id]').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const testId = parseInt(e.target.dataset.testId);
+                    addTestToBooking(testId);
+                });
+            });
+        };
+        
+        // Add test to booking
+        const addTestToBooking = (testId) => {
+            const tests = JSON.parse(localStorage.getItem('tests'));
+            const test = tests.find(t => t.id === testId);
+            
+            if (!test) return;
+            
+            // Check if already added
+            const selectedTests = JSON.parse(sessionStorage.getItem('selectedTests') || '[]');
+            if (selectedTests.find(t => t.id === testId)) {
+                showNotification('Test already added to booking', false);
+                return;
+            }
+            
+            selectedTests.push(test);
+            sessionStorage.setItem('selectedTests', JSON.stringify(selectedTests));
+            
+            updateSelectedTests();
+            showNotification(`${test.name} added to booking`);
+        };
+        
+        // Update the selected tests display
+        const updateSelectedTests = () => {
+            const selectedTests = JSON.parse(sessionStorage.getItem('selectedTests') || '[]');
+            const container = document.getElementById('selectedTests');
+            const totalAmountEl = document.getElementById('totalAmount');
+            
+            if (selectedTests.length === 0) {
+                container.innerHTML = '<p>Selected tests will appear here</p>';
+                totalAmountEl.textContent = '0';
+                return;
+            }
+            
+            let html = '';
+            let total = 0;
+            
+            selectedTests.forEach(test => {
+                html += `
+                    <div class="test-item">
+                        <div>${test.name}</div>
+                        <div>₹${test.discountPrice}</div>
+                    </div>
+                `;
+                total += test.discountPrice;
+            });
+            
+            container.innerHTML = html;
+            totalAmountEl.textContent = total;
+        };
+        
+        // Confirm booking
+        const confirmBooking = () => {
+            const selectedTests = JSON.parse(sessionStorage.getItem('selectedTests') || '[]');
+            const phone = document.getElementById('phone').value;
+            const age = document.getElementById('age').value;
+            const gender = document.getElementById('gender').value;
+            const date = document.getElementById('bookingDate').value;
+            const time = document.getElementById('bookingTime').value;
+            const address = document.getElementById('address').value;
+            
+            // Validation
+            if (selectedTests.length === 0) {
+                showNotification('Please select at least one test', false);
+                return;
+            }
+            
+            if (!phone || !age || !gender || !date || !time || !address) {
+                showNotification('Please fill all the fields', false);
+                return;
+            }
+            
+            // Create booking object
+            const booking = {
+                id: Date.now(),
+                tests: selectedTests,
+                patient: { phone, age, gender, address },
+                date,
+                time,
+                total: selectedTests.reduce((sum, test) => sum + test.discountPrice, 0),
+                status: 'Pending'
+            };
+            
+            // Save to localStorage
+            const bookings = JSON.parse(localStorage.getItem('bookings'));
+            bookings.push(booking);
+            localStorage.setItem('bookings', JSON.stringify(bookings));
+            
+            // Clear selected tests and form
+            sessionStorage.removeItem('selectedTests');
+            document.getElementById('phone').value = '';
+            document.getElementById('age').value = '';
+            document.getElementById('gender').value = '';
+            document.getElementById('bookingDate').value = '';
+            document.getElementById('bookingTime').value = '';
+            document.getElementById('address').value = '';
+            
+            updateSelectedTests();
+            loadBookings();
+            
+            showNotification('Booking confirmed successfully!');
+        };
+        
+        // Load bookings
+        const loadBookings = () => {
+            const bookings = JSON.parse(localStorage.getItem('bookings'));
+            const container = document.getElementById('bookingsList');
+            
+            if (bookings.length === 0) {
+                container.innerHTML = '<p>No bookings yet</p>';
+                return;
+            }
+            
+            // Show only last 5 bookings
+            const recentBookings = bookings.slice(-5).reverse();
+            
+            let html = '';
+            recentBookings.forEach(booking => {
+                html += `
+                    <div class="booking-item" style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee;">
+                        <div><strong>Booking ID:</strong> ${booking.id}</div>
+                        <div><strong>Tests:</strong> ${booking.tests.map(t => t.name).join(', ')}</div>
+                        <div><strong>Total:</strong> ₹${booking.total}</div>
+                        <div><strong>Date:</strong> ${booking.date} at ${booking.time}</div>
+                        <div><strong>Status:</strong> ${booking.status}</div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        };
+        
+        // Admin functions
+        const loadAdminTests = () => {
+            const tests = JSON.parse(localStorage.getItem('tests'));
+            const container = document.getElementById('adminTestsList');
+            
+            let html = '';
+            tests.forEach(test => {
+                html += `
+                    <div class="test-item">
+                        <div>${test.name}</div>
+                        <div>₹${test.discountPrice} <span style="text-decoration: line-through; color: #999;">₹${test.mrp}</span></div>
+                        <div>
+                            <button class="btn btn-danger" data-test-id="${test.id}">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('#adminTestsList .btn-danger').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const testId = parseInt(e.target.dataset.testId);
+                    deleteTest(testId);
+                });
+            });
+        };
+        
+        const addTest = () => {
+            const name = document.getElementById('testName').value;
+            const mrp = parseInt(document.getElementById('testMRP').value);
+            const discountPrice = parseInt(document.getElementById('testDiscount').value);
+            
+            if (!name || !mrp || !discountPrice) {
+                showNotification('Please fill all fields', false);
+                return;
+            }
+            
+            if (discountPrice > mrp) {
+                showNotification('Discount price cannot be higher than MRP', false);
+                return;
+            }
+            
+            const youSave = mrp - discountPrice;
+            const nextId = parseInt(localStorage.getItem('nextTestId'));
+            
+            const newTest = {
+                id: nextId,
+                name,
+                mrp,
+                discountPrice,
+                youSave
+            };
+            
+            const tests = JSON.parse(localStorage.getItem('tests'));
+            tests.push(newTest);
+            localStorage.setItem('tests', JSON.stringify(tests));
+            localStorage.setItem('nextTestId', (nextId + 1).toString());
+            
+            // Clear form
+            document.getElementById('testName').value = '';
+            document.getElementById('testMRP').value = '';
+            document.getElementById('testDiscount').value = '';
+            
+            loadTests();
+            loadAdminTests();
+            
+            showNotification('Test added successfully');
+        };
+        
+        const deleteTest = (testId) => {
+            if (!confirm('Are you sure you want to delete this test?')) return;
+            
+            let tests = JSON.parse(localStorage.getItem('tests'));
+            tests = tests.filter(test => test.id !== testId);
+            localStorage.setItem('tests', JSON.stringify(tests));
+            
+            loadTests();
+            loadAdminTests();
+            
+            showNotification('Test deleted successfully');
+        };
+        
+        // Initialize the application
+        const initApp = () => {
+            initializeData();
+            setupTabs();
+            loadTests();
+            updateSelectedTests();
+            loadBookings();
+            loadAdminTests();
+            
+            // Set current date and time as default
+            const now = new Date();
+            document.getElementById('bookingDate').value = now.toISOString().split('T')[0];
+            document.getElementById('bookingTime').value = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            // Event listeners
+            document.getElementById('searchBtn').addEventListener('click', () => {
+                const searchTerm = document.getElementById('searchInput').value;
+                loadTests(searchTerm);
+            });
+            
+            document.getElementById('confirmBooking').addEventListener('click', confirmBooking);
+            document.getElementById('addTest').addEventListener('click', addTest);
+        };
+        
+        // Start the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
